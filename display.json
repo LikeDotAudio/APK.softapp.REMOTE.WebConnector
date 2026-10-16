@@ -1,0 +1,16 @@
+{
+  "id": "Remote_WebConnector",
+  "name": "Remote Web Connector",
+  "icon": "🌐",
+  "group": "Utilities",
+  "subGroup": "Remote & Web",
+  "stage": "07d",
+  "kind": "web",
+  "class": "execution",
+  "entry": "index.html",
+  "tech": "web",
+  "app": "APK:Softapps/MANAGEMENT_AND_UTILITIES/REMOTE.WebConnector/index.html",
+  "description": "EVENT: REMOTE WEB CONNECTOR — Web interface gateway, iframe sandbox viewport, REST API inspector, WebSocket live channel, and external web console bridge.",
+  "topic": "APK.audio/Gui/Softapps/RemoteWeb",
+  "autostart": false
+}

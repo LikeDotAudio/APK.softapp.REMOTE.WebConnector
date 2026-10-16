@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remote Web Connector — APK.audio Softapp</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f141c'/><circle cx='50' cy='50' r='36' fill='none' stroke='%2300e5ff' stroke-width='6'/><ellipse cx='50' cy='50' rx='20' ry='36' fill='none' stroke='%23ff9000' stroke-width='4'/><line x1='14' y1='50' x2='86' y2='50' stroke='%2300ff66' stroke-width='4'/></svg>">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --panel-hover: #1b2230;
+      --border: #222b3d;
+      --border-bright: #35435e;
+      --ink: #e6ebf5;
+      --ink-dim: #8896b0;
+      --ink-muted: #536079;
+      --cyan: #00e5ff;
+      --orange: #ff9000;
+      --green: #00ff66;
+      --red: #ff4757;
+      --purple: #b388ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      font-size: 20px;
+      padding: 4px;
+      background: rgba(0, 229, 255, 0.12);
+      border-radius: 6px;
+      border: 1px solid rgba(0, 229, 255, 0.3);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.5px;
+    }
+    .brand-text span {
+      font-size: 11px;
+      color: var(--ink-dim);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-dim);
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      background: var(--panel-hover);
+      color: var(--ink);
+      border-color: var(--border-bright);
+    }
+    .tab-btn.active {
+      background: rgba(0, 229, 255, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* URL / Controls Bar */
+    .address-bar {
+      background: #0f131a;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .preset-select {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    .url-input-wrap {
+      flex: 1;
+      min-width: 260px;
+      display: flex;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .url-protocol {
+      background: #18202d;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--orange);
+      font-weight: 700;
+      border-right: 1px solid var(--border);
+    }
+    .url-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 6px 10px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--panel-hover);
+      border-color: var(--border-bright);
+    }
+    .btn-primary {
+      background: var(--cyan);
+      color: #000;
+      border-color: var(--cyan);
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: #33ebff;
+    }
+    .btn-orange {
+      background: var(--orange);
+      color: #000;
+      border-color: var(--orange);
+      font-weight: 700;
+    }
+    .btn-orange:hover {
+      background: #ffa733;
+    }
+
+    /* Main Viewports */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .view-pane {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    .view-pane.active {
+      display: flex;
+    }
+
+    /* Iframe Viewport */
+    .viewport-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 16px;
+      background: #111620;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-dim);
+    }
+    .vp-buttons {
+      display: flex;
+      gap: 6px;
+    }
+    .vp-size-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-dim);
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .vp-size-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.1);
+    }
+    .iframe-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #080a0f;
+      overflow: auto;
+      padding: 10px;
+    }
+    iframe {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      transition: width 0.2s ease, height 0.2s ease;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+    iframe.mode-fluid { width: 100%; height: 100%; }
+    iframe.mode-desktop { width: 1280px; height: 800px; }
+    iframe.mode-tablet { width: 768px; height: 960px; }
+    iframe.mode-mobile { width: 375px; height: 740px; }
+
+    /* API Tester */
+    .api-tester {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      gap: 1px;
+      background: var(--border);
+    }
+    .api-col {
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .api-col-header {
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .api-form {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-dim);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field-group input, .field-group textarea, .field-group select {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .field-group input:focus, .field-group textarea:focus {
+      border-color: var(--cyan);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    .response-view {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      background: #080a0f;
+    }
+
+    /* WebSocket View */
+    .ws-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ws-log {
+      flex: 1;
+      padding: 16px;
+      background: #080a0f;
+      overflow-y: auto;
+      font-family: inherit;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ws-msg {
+      padding: 6px 10px;
+      border-radius: 4px;
+      background: var(--panel);
+      border-left: 3px solid var(--ink-muted);
+    }
+    .ws-msg.in { border-left-color: var(--green); }
+    .ws-msg.out { border-left-color: var(--cyan); }
+    .ws-msg.sys { border-left-color: var(--orange); color: var(--orange); }
+    .ws-bottom {
+      padding: 10px 16px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Status Bar */
+    footer {
+      background: #0a0d13;
+      border-top: 1px solid var(--border);
+      padding: 6px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 6px rgba(0, 255, 102, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🌐</div>
+      <div class="brand-text">
+        <h1>Remote Web Connector</h1>
+        <span>APK.audio Universal Web & Service Gateway</span>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="setTab('viewport')">🖥️ Web Viewport</button>
+      <button class="tab-btn" onclick="setTab('rest')">⚡ REST / API Tester</button>
+      <button class="tab-btn" onclick="setTab('ws')">📡 WebSocket Stream</button>
+      <button class="tab-btn" onclick="setTab('network')">🛰️ Network Health</button>
+    </div>
+  </header>
+
+  <div class="address-bar">
+    <select class="preset-select" id="presetSelect" onchange="applyPreset(this.value)">
+      <option value="">-- Quick Launch Presets --</option>
+      <option value="http://127.0.0.1:5173/">Local SPOG Console (127.0.0.1:5173)</option>
+      <option value="https://cad.like.audio/">CAD Like Audio (cad.like.audio)</option>
+      <option value="https://apk.audio/">APK.audio Official</option>
+      <option value="https://beskar2d2.com/">Beskar2D2 Astromech</option>
+      <option value="http://127.0.0.1:5000/api/status">Local APK OS API (/api/status)</option>
+      <option value="wss://echo.websocket.events">Public Echo WebSocket (Echo.ws)</option>
+    </select>
+
+    <div class="url-input-wrap">
+      <div class="url-protocol" id="protoLabel">URL</div>
+      <input type="text" class="url-input" id="urlInput" value="https://cad.like.audio/" placeholder="Enter URL or endpoint (https://... or wss://...)" onkeydown="if(event.key==='Enter') loadUrl()">
+    </div>
+
+    <button class="btn btn-primary" onclick="loadUrl()">▶ Load</button>
+    <button class="btn" onclick="reloadFrame()">↻ Reload</button>
+    <button class="btn btn-orange" onclick="openExternal()">↗ External Tab</button>
+  </div>
+
+  <main>
+    <!-- TAB 1: EMBEDDED VIEWPORT -->
+    <div class="view-pane active" id="pane-viewport">
+      <div class="viewport-controls">
+        <div class="vp-buttons">
+          <span style="align-self: center; margin-right: 6px;">Simulation:</span>
+          <button class="vp-size-btn active" onclick="setVpSize('fluid', this)">Fluid (100%)</button>
+          <button class="vp-size-btn" onclick="setVpSize('desktop', this)">Desktop (1280×800)</button>
+          <button class="vp-size-btn" onclick="setVpSize('tablet', this)">Tablet (768×960)</button>
+          <button class="vp-size-btn" onclick="setVpSize('mobile', this)">Mobile (375×740)</button>
+        </div>
+        <div id="frameNotice">Sandbox: allow-scripts allow-forms allow-same-origin</div>
+      </div>
+      <div class="iframe-container">
+        <iframe id="webFrame" class="mode-fluid" src="https://cad.like.audio/" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+      </div>
+    </div>
+
+    <!-- TAB 2: REST / API TESTER -->
+    <div class="view-pane" id="pane-rest">
+      <div class="api-tester">
+        <div class="api-col">
+          <div class="api-col-header">
+            <span>Request Builder</span>
+            <button class="btn btn-primary" onclick="sendApiRequest()">Send HTTP Request</button>
+          </div>
+          <div class="api-form">
+            <div class="field-group" style="display:flex; gap:8px;">
+              <div style="width:110px;">
+                <label>Method</label>
+                <select id="apiMethod">
+                  <option value="GET">GET</option>
+                  <option value="POST">POST</option>
+                  <option value="PUT">PUT</option>
+                  <option value="DELETE">DELETE</option>
+                  <option value="PATCH">PATCH</option>
+                  <option value="HEAD">HEAD</option>
+                </select>
+              </div>
+              <div style="flex:1;">
+                <label>Target URL</label>
+                <input type="text" id="apiUrl" value="https://cad.like.audio/">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>HTTP Headers (JSON or Key: Value per line)</label>
+              <textarea id="apiHeaders" placeholder="Accept: application/json&#10;Authorization: Bearer ...">Accept: text/html,application/json</textarea>
+            </div>
+
+            <div class="field-group">
+              <label>Request Body (JSON / Text)</label>
+              <textarea id="apiBody" placeholder='{"command":"probe","target":"audio_bus"}'></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="api-col">
+          <div class="api-col-header">
+            <span>Response Inspector</span>
+            <span id="apiStatusBadge" style="font-size:11px; color:var(--ink-dim);">Idle</span>
+          </div>
+          <div class="response-view" id="apiResponse">// Response payload will appear here after request execution...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: WEBSOCKET STREAM -->
+    <div class="view-pane" id="pane-ws">
+      <div class="ws-view">
+        <div class="viewport-controls">
+          <div>Status: <span id="wsStatusText" style="color:var(--orange);">Disconnected</span></div>
+          <div class="vp-buttons">
+            <button class="btn btn-primary" id="wsConnectBtn" onclick="toggleWs()">Connect WS</button>
+            <button class="btn" onclick="clearWsLog()">Clear Log</button>
+          </div>
+        </div>
+        <div class="ws-log" id="wsLog">
+          <div class="ws-msg sys">[SYS] Ready to establish WebSocket bridge. Enter wss:// or ws:// above and connect.</div>
+        </div>
+        <div class="ws-bottom">
+          <input type="text" class="url-input" id="wsMsgInput" placeholder='Type message payload or JSON to send, e.g. {"topic":"ping","val":1}' onkeydown="if(event.key==='Enter') sendWsMsg()">
+          <button class="btn btn-orange" onclick="sendWsMsg()">Send Packet</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: NETWORK HEALTH -->
+    <div class="view-pane" id="pane-network">
+      <div style="padding: 24px; overflow-y:auto; flex:1;">
+        <h3 style="color:var(--cyan); margin-top:0;">Gateway Status & Network Telemetry</h3>
+        <p style="color:var(--ink-dim);">The Remote Web Connector enables APK.audio operators to inspect local daemons, cloud microservices, and external media endpoints in a secure, isolated sandbox.</p>
+        
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-top:16px;">
+          <div style="background:var(--panel); border:1px solid var(--border); padding:16px; border-radius:6px;">
+            <div style="color:var(--orange); font-weight:700; margin-bottom:8px;">Broker Topic Bridge</div>
+            <div>Topic: <code>APK.audio/Gui/Softapps/RemoteWeb/Status</code></div>
+            <div style="margin-top:6px; color:var(--green);">● Active Heartbeat</div>
+          </div>
+
+          <div style="background:var(--panel); border:1px solid var(--border); padding:16px; border-radius:6px;">
+            <div style="color:var(--cyan); font-weight:700; margin-bottom:8px;">CORS & Frame Restrictions</div>
+            <div>Certain external domains set <code>X-Frame-Options: DENY</code>. Use "External Tab" or REST mode when embedding is restricted.</div>
+          </div>
+
+          <div style="background:var(--panel); border:1px solid var(--border); padding:16px; border-radius:6px;">
+            <div style="color:var(--purple); font-weight:700; margin-bottom:8px;">Protocol Capabilities</div>
+            <div>HTTP/1.1, HTTP/2, HTTPS, WSS, REST API probing, WebAudio stream interconnects.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div><span class="status-dot"></span><span id="ftStatus">Ready</span></div>
+    <div>APK.audio • Remote Web Connector v1.0.0</div>
+  </footer>
+
+  <script>
+    let activeTab = 'viewport';
+    let ws = null;
+
+    function setTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+
+      const btnMap = {
+        'viewport': 0, 'rest': 1, 'ws': 2, 'network': 3
+      };
+      const buttons = document.querySelectorAll('.tab-btn');
+      if (buttons[btnMap[tabId]]) buttons[btnMap[tabId]].classList.add('active');
+      document.getElementById('pane-' + tabId).classList.add('active');
+
+      if (tabId === 'rest') {
+        document.getElementById('apiUrl').value = document.getElementById('urlInput').value;
+      }
+    }
+
+    function applyPreset(url) {
+      if (!url) return;
+      document.getElementById('urlInput').value = url;
+      loadUrl();
+    }
+
+    function loadUrl() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) return;
+      
+      if (url.startsWith('ws://') || url.startsWith('wss://')) {
+        setTab('ws');
+        connectWs(url);
+        return;
+      }
+
+      const frame = document.getElementById('webFrame');
+      frame.src = url;
+      document.getElementById('ftStatus').textContent = 'Loaded: ' + url;
+      if (activeTab !== 'viewport' && activeTab !== 'rest') {
+        setTab('viewport');
+      }
+    }
+
+    function reloadFrame() {
+      const frame = document.getElementById('webFrame');
+      frame.src = frame.src;
+      document.getElementById('ftStatus').textContent = 'Reloaded: ' + frame.src;
+    }
+
+    function openExternal() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (url) window.open(url, '_blank');
+    }
+
+    function setVpSize(mode, btn) {
+      document.querySelectorAll('.vp-size-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const frame = document.getElementById('webFrame');
+      frame.className = 'mode-' + mode;
+    }
+
+    async function sendApiRequest() {
+      const method = document.getElementById('apiMethod').value;
+      const url = document.getElementById('apiUrl').value.trim();
+      const rawHeaders = document.getElementById('apiHeaders').value.trim();
+      const body = document.getElementById('apiBody').value.trim();
+      const statusBadge = document.getElementById('apiStatusBadge');
+      const responseView = document.getElementById('apiResponse');
+
+      if (!url) return;
+      statusBadge.textContent = 'Sending ' + method + '...';
+      statusBadge.style.color = 'var(--orange)';
+      responseView.textContent = 'Connecting to ' + url + '...';
+
+      const headers = {};
+      if (rawHeaders) {
+        rawHeaders.split('\n').forEach(line => {
+          const idx = line.indexOf(':');
+          if (idx > -1) {
+            headers[line.substring(0, idx).trim()] = line.substring(idx + 1).trim();
+          }
+        });
+      }
+
+      const t0 = performance.now();
+      try {
+        const options = { method, headers };
+        if (method !== 'GET' && method !== 'HEAD' && body) {
+          options.body = body;
+        }
+        const res = await fetch(url, options);
+        const elapsed = (performance.now() - t0).toFixed(1);
+        const text = await res.text();
+        
+        statusBadge.textContent = `${res.status} ${res.statusText} (${elapsed} ms)`;
+        statusBadge.style.color = res.ok ? 'var(--green)' : 'var(--red)';
+
+        let displayBody = text;
+        try {
+          const json = JSON.parse(text);
+          displayBody = JSON.stringify(json, null, 2);
+        } catch (_) {}
+
+        responseView.textContent = `HTTP/1.1 ${res.status} ${res.statusText}\n` +
+          `Time: ${elapsed} ms\n` +
+          `Date: ${res.headers.get('date') || new Date().toISOString()}\n\n` +
+          displayBody;
+      } catch (err) {
+        const elapsed = (performance.now() - t0).toFixed(1);
+        statusBadge.textContent = 'Failed (' + elapsed + ' ms)';
+        statusBadge.style.color = 'var(--red)';
+        responseView.textContent = `Fetch Error: ${err.message}\nNote: If requesting external websites, browser CORS restrictions may block client-side fetch. Use the Web Viewport tab or a local proxy.`;
+      }
+    }
+
+    function toggleWs() {
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+        ws.close();
+      } else {
+        const url = document.getElementById('urlInput').value.trim();
+        connectWs(url.startsWith('ws') ? url : 'wss://echo.websocket.events');
+      }
+    }
+
+    function connectWs(url) {
+      if (ws) {
+        try { ws.close(); } catch(_) {}
+      }
+      addWsLog(`[SYS] Connecting to ${url}...`, 'sys');
+      document.getElementById('wsStatusText').textContent = 'Connecting...';
+      document.getElementById('wsStatusText').style.color = 'var(--orange)';
+      document.getElementById('wsConnectBtn').textContent = 'Disconnect';
+
+      try {
+        ws = new WebSocket(url);
+        ws.onopen = () => {
+          addWsLog(`[SYS] Connected to ${url}`, 'sys');
+          document.getElementById('wsStatusText').textContent = 'Connected';
+          document.getElementById('wsStatusText').style.color = 'var(--green)';
+        };
+        ws.onmessage = (e) => {
+          addWsLog(`◀ ${e.data}`, 'in');
+        };
+        ws.onerror = (e) => {
+          addWsLog(`[ERR] WebSocket error occurred`, 'sys');
+        };
+        ws.onclose = () => {
+          addWsLog(`[SYS] Connection closed`, 'sys');
+          document.getElementById('wsStatusText').textContent = 'Disconnected';
+          document.getElementById('wsStatusText').style.color = 'var(--ink-muted)';
+          document.getElementById('wsConnectBtn').textContent = 'Connect WS';
+        };
+      } catch (err) {
+        addWsLog(`[ERR] Failed to initialize WS: ${err.message}`, 'sys');
+      }
+    }
+
+    function sendWsMsg() {
+      const input = document.getElementById('wsMsgInput');
+      const val = input.value.trim();
+      if (!val || !ws || ws.readyState !== WebSocket.OPEN) {
+        addWsLog('[ERR] Cannot send: WebSocket is not open', 'sys');
+        return;
+      }
+      ws.send(val);
+      addWsLog(`▶ ${val}`, 'out');
+      input.value = '';
+    }
+
+    function addWsLog(msg, type) {
+      const log = document.getElementById('wsLog');
+      const row = document.createElement('div');
+      row.className = 'ws-msg ' + (type || '');
+      const time = new Date().toLocaleTimeString();
+      row.textContent = `[${time}] ${msg}`;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function clearWsLog() {
+      document.getElementById('wsLog').innerHTML = '';
+    }
+  </script>
+</body>
+</html>
