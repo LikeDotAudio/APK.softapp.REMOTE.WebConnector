@@ -38,8 +38,8 @@ Storage-Portal at :8080, or open `index.html` straight from a checkout. It needs
    for methods other than GET and HEAD, and calls `fetch` on the URL. It shows the status, the
    elapsed time, the `Date` header and the body, re-indented when it parses as JSON. A CORS
    refusal shows as a fetch error.
-4. **WebSocket.** Connect opens a `WebSocket` to the address bar's `ws` URL, or to
-   `wss://echo.websocket.events` when the bar holds none. Incoming and outgoing frames are logged
+4. **WebSocket.** Connect opens a `WebSocket` to the address bar's `ws://` or `wss://` URL, and
+   refuses with a log line when the bar holds none; the public echo is only a preset. Incoming and outgoing frames are logged
    with a local time stamp.
 5. **Publish.** Nothing. No bus topic is written, no APK.audio endpoint is called, and nothing is
    stored in localStorage.

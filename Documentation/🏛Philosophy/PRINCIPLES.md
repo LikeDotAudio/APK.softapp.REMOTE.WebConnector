@@ -36,9 +36,6 @@ shell.
 - **A dead preset.** "Local APK OS API (/api/status)" points at `http://127.0.0.1:5000/api/status`.
   WEB.OsApi listens on 8080 by default (`PODS/POD.THIN/WEB.OsApi/SRC/server.py:253`) and has no
   `/api/status` route.
-- **A public third-party echo by default.** With no `ws` address in the bar, the Connect button
-  connects to `wss://echo.websocket.events` (`index.html:669`), so typed messages leave the bench
-  for an outside service.
 - **It loads an outside site on open.** The iframe's initial source and the address bar's default
   are `https://cad.like.audio/` (`index.html:442`), fetched every time the page opens.
 - **The sandbox notice understates the sandbox.** `index.html:439` says

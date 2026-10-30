@@ -412,7 +412,7 @@
       <option value="https://apk.audio/">APK.audio Official</option>
       <option value="https://beskar2d2.com/">Beskar2D2 Astromech</option>
       <option value="http://127.0.0.1:5000/api/status">Local APK OS API (/api/status)</option>
-      <option value="wss://echo.websocket.events">Public Echo WebSocket (Echo.ws)</option>
+      <option value="wss://echo.websocket.events">Public Echo WebSocket (Echo.ws, off-bench)</option>
     </select>
 
     <div class="url-input-wrap">
@@ -666,7 +666,13 @@
         ws.close();
       } else {
         const url = document.getElementById('urlInput').value.trim();
-        connectWs(url.startsWith('ws') ? url : 'wss://echo.websocket.events');
+        /* Only the address somebody typed or picked. No fallback: a silent
+           public echo would carry every typed frame off the bench. */
+        if (!/^wss?:\/\//i.test(url)) {
+          addWsLog('[ERR] Put a ws:// or wss:// address in the bar first (the public echo is a preset you can pick).', 'sys');
+          return;
+        }
+        connectWs(url);
       }
     }
 
