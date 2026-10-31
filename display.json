@@ -11,6 +11,5 @@
   "tech": "web",
   "app": "APK:Softapps/MANAGEMENT_AND_UTILITIES/REMOTE.WebConnector/index.html",
   "description": "EVENT: REMOTE WEB CONNECTOR — Web interface gateway, iframe sandbox viewport, REST API inspector, WebSocket live channel, and external web console bridge.",
-  "topic": "APK.audio/Gui/Softapps/RemoteWeb",
   "autostart": false
 }

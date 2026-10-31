@@ -1,0 +1,10 @@
+{
+  "_comment": "Quick Launch presets — the config, not the code. Edit freely; connector.js reads this at open and adds the node's plugin endpoints (GET /plugins) when the page is served by a node. An entry is {label, url}. The public echo is off-bench: every frame typed into it leaves the building.",
+  "presets": [
+    { "label": "CAD Like Audio (cad.like.audio)", "url": "https://cad.like.audio/" },
+    { "label": "APK.audio Official", "url": "https://apk.audio/" },
+    { "label": "Beskar2D2 Astromech", "url": "https://beskar2d2.com/" },
+    { "label": "Local dev server (127.0.0.1:5173)", "url": "http://127.0.0.1:5173/" },
+    { "label": "Public Echo WebSocket (Echo.ws, off-bench)", "url": "wss://echo.websocket.events" }
+  ]
+}

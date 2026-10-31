@@ -9,45 +9,34 @@ shell.
 
 ## The rules it keeps
 
-1. **One folder, one page, nothing to build.** The whole app is `index.html`, markup, style and
-   script inline. `display.json:10` (`"entry": "index.html"`) and `display.json:11`
-   (`"tech": "web"`) are the two keys the project-app walker needs
+1. **One folder, nothing to build.** `index.html` (markup and style), `connector.js` (script) and
+   `presets.json` (the Quick Launch list). `display.json` `"entry": "index.html"` and
+   `"tech": "web"` are the two keys the project-app walker needs
    (`PODS/POD.THIN/WEB.OsApi/SRC/server.py:2757`).
-2. **It runs in the browser and nowhere else.** No server, port, volume or config file. Requests
-   are the browser's `fetch` (`index.html:639`) and `WebSocket` (`index.html:683`).
-3. **One address bar drives every tab.** `loadUrl` (`index.html:574`) sends a `ws://` or `wss://`
-   address to the WebSocket tab (`index.html:578`) and anything else to the iframe; switching to
-   the REST tab copies the address into its URL field (`setTab`, `index.html:551`).
-4. **The framed page is sandboxed.** The iframe carries a `sandbox` attribute
-   (`index.html:442`).
+2. **It runs in the browser and nowhere else.** No server, port or volume. Requests are the
+   browser's `fetch` (`connector.js:142`) and `WebSocket` (`connector.js:187`).
+3. **One address bar drives every tab.** `routeFor` (`connector.js:13`) sends a `ws://` or
+   `wss://` address to the WebSocket tab and anything else to the iframe; switching to the REST
+   tab copies the address into its URL field (`setTab`, `connector.js:61`).
+4. **The framed page is sandboxed, and the notice says exactly how.** `sandboxFor`
+   (`connector.js:24`) drops `allow-same-origin` for a page from this page's own origin, so it
+   cannot lift its sandbox; the notice prints the iframe's real `sandbox` attribute.
 5. **Remote text is shown as text.** Response bodies and socket messages are written with
-   `textContent` (`index.html:652`, `index.html:723`), never as HTML.
+   `textContent` (`connector.js:152`, `connector.js:222`), never as HTML.
 6. **Failures are said out loud.** A failed fetch shows the error and the CORS explanation
-   (`index.html:660`); socket errors and closes are logged (`connectWs`, `index.html:673`).
+   (`connector.js:160`); socket errors and closes are logged; the Network notes tab says whether
+   the node's `GET /plugins` answered.
+7. **Nothing is fetched until asked.** The page opens on `about:blank`; at open it reads only its
+   own `presets.json` and its own origin's `/plugins`.
+8. **No claim without code.** It has no bus client, so it shows no topic and no heartbeat, and
+   `display.json` declares no `topic`.
+9. **Presets are config and discovery, not code.** `presets.json` holds the hand-picked sites;
+   the node's plugin endpoints are added from `GET /plugins` (`presetsFrom`, `connector.js:34`).
+10. **The shell's theme.** Surfaces, text, border and accent come from
+    `/FrontEnd/shared/apk-palette.css`, with fallbacks where that file is not served.
 
 ## Where it breaks them
 
-- **The MQTT claim is not backed by code.** The README said it publishes gateway status onto
-  `APK.audio/Gui/Softapps/RemoteWeb/Status`, and the Network Health tab shows that topic with a
-  green "Active Heartbeat" (`index.html:525`). The page has no MQTT client and publishes nothing.
-  The heartbeat is static text. The `topic` key (`display.json:14`) is not read either.
-- **A hard-coded preset list.** The Quick Launch presets (`index.html:408`) are fixed URLs, not
-  read from discovery or config.
-- **A dead preset.** "Local APK OS API (/api/status)" points at `http://127.0.0.1:5000/api/status`.
-  WEB.OsApi listens on 8080 by default (`PODS/POD.THIN/WEB.OsApi/SRC/server.py:253`) and has no
-  `/api/status` route.
-- **It loads an outside site on open.** The iframe's initial source and the address bar's default
-  are `https://cad.like.audio/` (`index.html:442`), fetched every time the page opens.
-- **The sandbox notice understates the sandbox.** `index.html:439` says
-  `allow-scripts allow-forms allow-same-origin`; the iframe also grants `allow-popups` and
-  `allow-modals` (`index.html:442`). With `allow-scripts` and `allow-same-origin` together, a
-  same-origin page loaded in the frame can remove its own sandbox, so the sandbox only holds for
-  other origins.
-- **README features with no code.** The old README listed zoom controls, security header
-  detection, "Network Switch Managers" shortcuts, and viewport sizes of 1920x1080, 768x1024 and
-  375x812. The page has no zoom and no header detection, no switch preset, and its sizes are
-  1280x800, 768x960 and 375x740 (`index.html:257`). The README has been cut back to what the code
-  does.
-- **The Network Health tab is static.** It measures nothing; its three panels are fixed text.
-- **Inert manifest keys.** `app` (`display.json:12`), `kind`, `class`, `topic` and `autostart` are
-  ignored for a folder under Softapps (`server.py:2757`).
+- **Inert manifest keys.** `app`, `kind`, `class` and `autostart` are ignored for a folder under
+  Softapps (`server.py:2757`).
+- **Status colours are local.** Cyan, green, red and purple have no tier in the shared palette.
