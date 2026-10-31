@@ -20,7 +20,6 @@
       --ink-dim: var(--text-muted, #8896b0);
       --ink-muted: var(--text-muted, #536079);
       --orange: var(--accent, #ff9000);
-      --cyan: #00e5ff;
       --green: #00ff66;
       --red: #ff4757;
       --purple: #b388ff;
@@ -59,15 +58,15 @@
     .brand-icon {
       font-size: 20px;
       padding: 4px;
-      background: rgba(0, 229, 255, 0.12);
+      background: color-mix(in srgb, var(--orange) 12%, transparent);
       border-radius: 6px;
-      border: 1px solid rgba(0, 229, 255, 0.3);
+      border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent);
     }
     .brand-text h1 {
       margin: 0;
       font-size: 15px;
       font-weight: 700;
-      color: var(--cyan);
+      color: var(--orange);
       letter-spacing: 0.5px;
     }
     .brand-text span {
@@ -99,9 +98,9 @@
       border-color: var(--border-bright);
     }
     .tab-btn.active {
-      background: rgba(0, 229, 255, 0.15);
-      border-color: var(--cyan);
-      color: var(--cyan);
+      background: color-mix(in srgb, var(--orange) 15%, transparent);
+      border-color: var(--orange);
+      color: var(--orange);
       font-weight: 700;
     }
 
@@ -173,9 +172,9 @@
       border-color: var(--border-bright);
     }
     .btn-primary {
-      background: var(--cyan);
+      background: var(--orange);
       color: #000;
-      border-color: var(--cyan);
+      border-color: var(--orange);
       font-weight: 700;
     }
     .btn-primary:hover {
@@ -237,9 +236,9 @@
       cursor: pointer;
     }
     .vp-size-btn.active {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      background: rgba(0, 229, 255, 0.1);
+      border-color: var(--orange);
+      color: var(--orange);
+      background: color-mix(in srgb, var(--orange) 10%, transparent);
     }
     .iframe-container {
       flex: 1;
@@ -282,7 +281,7 @@
       background: var(--panel);
       border-bottom: 1px solid var(--border, #222b3d);
       font-weight: 700;
-      color: var(--cyan);
+      color: var(--orange);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -315,7 +314,7 @@
       outline: none;
     }
     .field-group input:focus, .field-group textarea:focus {
-      border-color: var(--cyan);
+      border-color: var(--orange);
     }
     textarea {
       resize: vertical;
@@ -357,7 +356,7 @@
       border-left: 3px solid var(--ink-muted);
     }
     .ws-msg.in { border-left-color: var(--green); }
-    .ws-msg.out { border-left-color: var(--cyan); }
+    .ws-msg.out { border-left-color: var(--orange); }
     .ws-msg.sys { border-left-color: var(--orange); color: var(--orange); }
     .ws-bottom {
       padding: 10px 16px;
@@ -513,7 +512,7 @@
     <!-- TAB 4: NETWORK HEALTH -->
     <div class="view-pane" id="pane-network">
       <div style="padding: 24px; overflow-y:auto; flex:1;">
-        <h3 style="color:var(--cyan); margin-top:0;">Network notes</h3>
+        <h3 style="color:var(--orange); margin-top:0;">Network notes</h3>
         <p style="color:var(--ink-dim);">The Remote Web Connector enables APK.audio operators to inspect local daemons, cloud microservices, and external media endpoints in a secure, isolated sandbox.</p>
         
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-top:16px;">
@@ -524,7 +523,7 @@
           </div>
 
           <div style="background:var(--panel); border:1px solid var(--border, #222b3d); padding:16px; border-radius:6px;">
-            <div style="color:var(--cyan); font-weight:700; margin-bottom:8px;">CORS & Frame Restrictions</div>
+            <div style="color:var(--orange); font-weight:700; margin-bottom:8px;">CORS & Frame Restrictions</div>
             <div>Certain external domains set <code>X-Frame-Options: DENY</code>. Use "External Tab" or REST mode when embedding is restricted.</div>
           </div>
 
