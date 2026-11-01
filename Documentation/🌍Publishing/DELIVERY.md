@@ -35,3 +35,6 @@ from the `WEB.Frontend-Assets` image.
 - **The shell's theme tokens** — `index.html` links `/FrontEnd/shared/apk-palette.css` (W09) and maps its surfaces, text, border and accent onto the page's names, with fallbacks; status colours stay local.
 - **Router test** — the script moved to `connector.js` with its decisions exported under node; `node --test test/*.test.js` checks that `ws://`/`wss://` go to the socket tab and HTTP to the frame (4 pass).
 - **WS-03 / CC-02 liveness drawn from nothing** (from the SDK/contracts audit) — closed by the heartbeat item above: the static green badge and the never-published `topic` are gone; the only status on the tab is what `GET /plugins` actually answered.
+
+## Releases
+- **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
