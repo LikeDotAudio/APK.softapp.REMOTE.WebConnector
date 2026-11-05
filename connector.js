@@ -57,6 +57,7 @@ if (typeof document !== 'undefined') {
   var activeTab = 'viewport';
   var ws = null;
   var $ = id => document.getElementById(id);
+  var SDK = window.APKSoftapp || null;
 
   function setTab(tabId) {
     activeTab = tabId;
@@ -157,7 +158,14 @@ if (typeof document !== 'undefined') {
       const elapsed = (performance.now() - t0).toFixed(1);
       statusBadge.textContent = 'Failed (' + elapsed + ' ms)';
       statusBadge.style.color = 'var(--red)';
-      responseView.textContent = `Fetch Error: ${err.message}\nNote: If requesting external websites, browser CORS restrictions may block client-side fetch. Use the Web Viewport tab or a local proxy.`;
+      const corsFix = ['If the address is another website, the browser\'s CORS rule may have blocked this page from reading it: open it in the Web Viewport tab or with ↗ External Tab instead.',
+        'Check the method, address and headers; a header line must be "Name: value".'];
+      if (SDK) {
+        SDK.showProblem(err, { into: responseView, subject: method + ' ' + url,
+          detail: err.message + ' (after ' + elapsed + ' ms)', fix: corsFix, onRetry: sendApiRequest });
+      } else {
+        responseView.textContent = `Fetch Error: ${err.message}\nNote: If requesting external websites, browser CORS restrictions may block client-side fetch. Use the Web Viewport tab or a local proxy.`;
+      }
     }
   }
 
@@ -191,7 +199,7 @@ if (typeof document !== 'undefined') {
         $('wsStatusText').style.color = 'var(--green)';
       };
       ws.onmessage = (e) => addWsLog(`◀ ${e.data}`, 'in');
-      ws.onerror = () => addWsLog('[ERR] WebSocket error occurred', 'sys');
+      ws.onerror = () => addWsLog('[ERR] WebSocket error: nothing accepted ' + url + '. Check the server is running and the port is right; a wss:// address needs a certificate this browser trusts, and an https page may only open wss://.', 'sys');
       ws.onclose = () => {
         addWsLog('[SYS] Connection closed', 'sys');
         $('wsStatusText').textContent = 'Disconnected';
@@ -199,7 +207,9 @@ if (typeof document !== 'undefined') {
         $('wsConnectBtn').textContent = 'Connect WS';
       };
     } catch (err) {
-      addWsLog(`[ERR] Failed to initialize WS: ${err.message}`, 'sys');
+      addWsLog(`[ERR] Failed to initialize WS: ${err.message} — the address must look like ws://host:port/path or wss://host/path.`, 'sys');
+      $('wsStatusText').textContent = 'Disconnected';
+      $('wsConnectBtn').textContent = 'Connect WS';
     }
   }
 
@@ -233,10 +243,17 @@ if (typeof document !== 'undefined') {
   async function loadPresets() {
     let config = null, plugins = null;
     const gateway = $('pluginGateway');
-    try {
-      const r = await fetch('presets.json', { cache: 'no-cache' });
-      if (r.ok) config = await r.json();
-    } catch (_) {}
+    if (SDK) {
+      const r = await SDK.fetchJson('presets.json', { cache: 'no-cache', timeoutMs: 8000, subject: 'Quick Launch presets (presets.json)' });
+      if (r.ok) config = r.data;
+      else SDK.showProblem(r.problem, { onRetry: loadPresets,
+        fix: ['presets.json sits beside index.html; fix or restore it, then Retry. Typing an address in the bar still works.'] });
+    } else {
+      try {
+        const r = await fetch('presets.json', { cache: 'no-cache' });
+        if (r.ok) config = await r.json();
+      } catch (_) {}
+    }
     if (/^https?:$/.test(location.protocol)) {
       try {
         const r = await fetch('/plugins', { headers: { Accept: 'application/json' } });
@@ -251,6 +268,7 @@ if (typeof document !== 'undefined') {
       gateway.textContent = 'Not asked: the page is not served over HTTP.';
     }
     const select = $('presetSelect');
+    while (select.options.length > 1) select.remove(1);   // a Retry lists them once
     presetsFrom(config, plugins, location.origin).forEach(p => {
       const o = document.createElement('option');
       o.value = p.url;
@@ -259,6 +277,34 @@ if (typeof document !== 'undefined') {
     });
   }
 
+  if (SDK) {
+    SDK.describe({
+      name: 'Remote Web Connector',
+      does: 'Opens a web page, an HTTP endpoint or a WebSocket from one address bar, to look at a service without leaving APK:OS.',
+      inputs: [
+        { name: 'Quick Launch presets', from: 'presets.json beside this page', kind: 'file' },
+        { name: 'node plugin list', from: 'GET /plugins on this page\'s origin', kind: 'http' },
+        { name: 'address bar', from: 'you: http(s):// to frame, ws(s):// to the socket tab' },
+        { name: 'REST response', from: 'the address in the REST tab', kind: 'http' },
+        { name: 'WebSocket frames', from: 'the ws(s):// address you connect', kind: 'websocket' }
+      ],
+      outputs: [
+        { name: 'the framed page', to: 'Web Viewport (sandboxed iframe)' },
+        { name: 'HTTP request (method, headers, body)', to: 'the address in the REST tab', kind: 'http' },
+        { name: 'WebSocket packets you send', to: 'the connected socket', kind: 'websocket' },
+        { name: 'External Tab', to: 'a new browser tab' }
+      ],
+      controls: [
+        { name: 'Load / Enter', how: 'frames http(s) addresses; ws(s) addresses open the socket tab and connect' },
+        { name: 'Reload', how: 'reloads the framed page' },
+        { name: 'External Tab', how: 'opens the address in its own tab (for sites that refuse framing)' },
+        { name: 'Viewport size buttons', how: 'Fluid / Desktop / Tablet / Mobile frame sizes' },
+        { name: 'Send HTTP Request', how: 'sends the REST tab\'s method, headers and body and shows status, time and body' },
+        { name: 'Connect WS / Send Packet / Clear Log', how: 'opens or closes the socket, sends the typed frame, clears the log' }
+      ],
+      problems: ['fetch_failed', 'timeout', 'http_not_found', 'http_forbidden', 'http_server_error', 'bad_json']
+    });
+  }
   showSandbox();
   loadPresets();
 }
