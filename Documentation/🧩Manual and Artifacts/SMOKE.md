@@ -4,13 +4,13 @@ Is `REMOTE.WebConnector` deployed? Written by `.apk.scripts/smoke.py` from the m
 
 ← [Wiki home](../README.md)
 
-**✅ PASS** — 2/2 checks, since 2026-10-30 13:32 EDT
+**❌ FAIL** — 1/2 checks, since 2026-11-12 00:16 EST
 
 | Check | Target | Result | Detail |
 |---|---|---|---|
-| pushed | [APK.softapp.REMOTE.WebConnector](https://github.com/LikeDotAudio/APK.softapp.REMOTE.WebConnector.git) | ✅ | HEAD is on origin |
+| pushed | [APK.softapp.REMOTE.WebConnector](https://github.com/LikeDotAudio/APK.softapp.REMOTE.WebConnector.git) | ❌ | 1 commit(s) not pushed |
 | web | [index.html](https://apk.audio/APK%3ASoftapps/MANAGEMENT_AND_UTILITIES/REMOTE.WebConnector/index.html) | ✅ | HTTP 200 |
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/MANAGEMENT_AND_UTILITIES/REMOTE.WebConnector`
 
-<!-- smoke:sig 17049dbd3e63 since 2026-10-30 13:32 EDT -->
+<!-- smoke:sig fadff28c996e since 2026-11-12 00:16 EST -->
