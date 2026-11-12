@@ -232,6 +232,11 @@ if (typeof document !== 'undefined') {
     row.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
     log.appendChild(row);
     log.scrollTop = log.scrollHeight;
+    // The pane's twin on the bus, for UTILITY.Log (ROAD-3695): the connection's
+    // own lines (sys), not the traffic — a socket's payloads stay on this page.
+    if (type === 'sys' && SDK && typeof SDK.log === 'function') {
+      SDK.log(/^\[ERR\]|error|failed|closed/i.test(msg) ? 'warn' : 'info', msg, { app: 'websocket' });
+    }
   }
 
   function clearWsLog() {
