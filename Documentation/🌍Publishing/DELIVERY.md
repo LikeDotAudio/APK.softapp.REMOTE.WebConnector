@@ -36,5 +36,15 @@ from the `WEB.Frontend-Assets` image.
 - **Router test** — the script moved to `connector.js` with its decisions exported under node; `node --test test/*.test.js` checks that `ws://`/`wss://` go to the socket tab and HTTP to the frame (4 pass).
 - **WS-03 / CC-02 liveness drawn from nothing** (from the SDK/contracts audit) — closed by the heartbeat item above: the static green badge and the never-published `topic` are gone; the only status on the tab is what `GET /plugins` actually answered.
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (report.ts: LogLine + ProblemRecord, System/Problems family) (`dedcc6f`)
+- vendor/apk-softapp: re-vendored — every problem card is reported through the SDK (ROAD-3695 step 2) (`a0b058b`)
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (five report codes, ROAD-3695; unit-gate, ROAD-3684) (`045e7ba`)
+- a notice or log pane line is also an SDK LogLine through APKSoftapp.log (ROAD-3695 steps 7–8) (`9663067`)
+- re-vendor apk-contracts web bundle: contracts 2.4.0 retires APK.audio/Tests/{suite} (ROAD-3729) (`f69c97c`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
