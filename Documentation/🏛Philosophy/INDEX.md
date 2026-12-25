@@ -7,5 +7,6 @@ The principles this code keeps, each pointed at the code that keeps it.
 <!-- wiki:index -->
 | Page | What |
 |---|---|
+| [CHARACTER.md](CHARACTER.md) | Character: REMOTE.WebConnector |
 | [PRINCIPLES.md](PRINCIPLES.md) | REMOTE.WebConnector principles |
 <!-- /wiki:index -->

@@ -4,10 +4,10 @@
 
 The OS launcher finds the app through `display.json`. WEB.OsApi's `project_apps()` walks the
 repository, reads `entry` and `tech` from each folder's `display.json`
-(`PODS/POD.THIN/WEB.OsApi/SRC/server.py:3870`), and files this folder as a `web` project app named
+(`PODS/POD.THIN/WEB.OsApi/SRC/osapi/apps.py:361`), and files this folder as a `web` project app named
 "Remote Web Connector" at stage `07d`. The node's URL is
 `/repo/PODS/POD.THIN/Softapps/MANAGEMENT_AND_UTILITIES/REMOTE.WebConnector/index.html`
-(`server.py:3838`); the Launch Pad mounts it in an iframe
+(`osapi/apps.py:191`); the Launch Pad mounts it in an iframe
 (`PODS/POD.THIN/OS/Apps/Project/mount-project-app/mount-project-app.js:18`). The `app` key,
 `APK:Softapps/MANAGEMENT_AND_UTILITIES/REMOTE.WebConnector/index.html`, is the served path of the
 same file. There is no `route` key.
@@ -40,7 +40,7 @@ the browser will not `fetch` `presets.json` there.
    `sandboxFor` sets the sandbox (no `allow-same-origin` for this page's own origin). The notice
    above the frame prints the sandbox in force. "External Tab" opens the address with
    `window.open(…, 'noopener')`.
-3. **REST.** "Send HTTP Request" parses the header box (one `Key: Value` per line), adds the body
+3. **REST.** (In this version the button does not reach the function; see [CONTRACTS](../%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) and [CHARACTER](../%F0%9F%8F%9BPhilosophy/CHARACTER.md).) "Send HTTP Request" is written to parse the header box (one `Key: Value` per line), adds the body
    for methods other than GET and HEAD, and calls `fetch` on the URL. It shows the status, the
    elapsed time, the `Date` header and the body, re-indented when it parses as JSON. A CORS
    refusal shows as a fetch error.
