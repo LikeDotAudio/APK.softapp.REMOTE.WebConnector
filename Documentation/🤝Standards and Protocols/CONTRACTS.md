@@ -33,3 +33,21 @@ The page opens no MQTT client of its own. Log lines follow `contracts/src/report
 
 ## Test
 `node --test test/*.test.js` runs 4 tests: routing, sandbox choice, preset assembly and the file shape.
+
+## Browser-side details
+| Contract | Value | Kept at |
+|---|---|---|
+| Address bar routing | `ws:`/`wss:` connects the socket tab; any other text loads the frame; empty text does nothing | `connector.js:83-99` |
+| Connect button | Uses only the typed `ws(s)://` address; there is no default server | `connector.js:172-185` |
+| WebSocket frames | Text sent as typed; no envelope, no subprotocol | `connector.js:195,223` |
+| External tab | `window.open(url, '_blank', 'noopener')` | `connector.js:109` |
+| Viewport sizes | Fluid, 1280x800, 768x960, 375x740 | `index.html:259-262,431-434` |
+| `/plugins` document | Only `tokens` (array of strings) is read; each gives `/plugins/{token}` | `connector.js:40-45` |
+| Fetch of `presets.json` | `SDK.fetchJson` with `timeoutMs` 8000; a failure shows Retry | `connector.js:252-255` |
+| Node gateway question | Asked only when the page protocol is `http:` or `https:` | `connector.js:262` |
+| Shell palette | `/FrontEnd/shared/apk-palette.css`; the page has fallback colours | `index.html:8` |
+| Scripts | `vendor/apk-contracts/apk-contracts.global.js`, `vendor/apk-softapp/apk-softapp.js`, `connector.js` | `index.html:544-546` |
+
+## Audit coverage
+Read in full: `connector.js`, `display.json`, `presets.json`, `index.html`, `test/connector.test.js`, `README.md`.
+Not read: `vendor/` (copies of shared libraries), `Documentation/` other than this file.
