@@ -25,7 +25,7 @@ As an alternative, open `index.html` of this folder from a web server.
 WARNING: In this version, the **Send HTTP Request** button does nothing. The browser console shows `sendApiRequest is not defined`.
 
 1. Select the **REST / API Tester** tab.
-2. Use another tool for HTTP requests until the fault is corrected.
+2. Use another tool for HTTP requests until someone corrects the fault.
 
 ## Talk to a WebSocket
 1. Type a `ws://` or `wss://` address in the address bar.
